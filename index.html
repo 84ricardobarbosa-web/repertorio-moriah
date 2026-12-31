@@ -744,7 +744,7 @@ Que atravesso me levam pra perto de Ti`
     }
 
     /********************************************************************
-     * MOTOR DE TRANSPOSIÇÃO DE ACORDES
+     * MOTOR DE TRANSPOSIÇÃO DE ACORDES (ROBUSTO PARA CIFRA CLUB)
      ********************************************************************/
     const NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
     const NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
@@ -753,7 +753,20 @@ Que atravesso me levam pra perto de Ti`
       'F': 5, 'E#': 5, 'F#': 6, 'Gb': 6, 'G': 7, 'G#': 8, 'Ab': 8,
       'A': 9, 'A#': 10, 'Bb': 10, 'B': 11, 'Cb': 11
     };
-    const CHORD_REGEX = /^([A-G][#b]?)(m|maj|min|dim|aug|sus|add|M|°|\+|-)?([0-9#bM+\-()susaddmaugdim°]*?)(\/([A-G][#b]?))?$/;
+
+    // Normaliza quebras de linha e espaços invisíveis vindos de copiar/colar da web
+    function normalizeText(text) {
+      return String(text || '')
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .replace(/\u00a0/g, ' ')
+        .replace(/[\u200b\u200c\u200d\ufeff]/g, '');
+    }
+
+    // Valida um acorde isolado (ex: D9, C#m7, G7(9), Bm7(b5), D/F#, C°, A4, Dsus4, Cadd9)
+    const CHORD_TOKEN_REGEX = /^([A-G][#b]?)(?:maj|min|dim|aug|sus|add|M|m|°|\+|-)?[0-9#bM+\-()susaddmaugdim°ø\/]*(?:\/([A-G][#b]?))?$/;
+    // Localiza acordes mantendo exatamente os espaços e parênteses originais
+    const CHORD_REPLACE_REGEX = /(^|[\s(\[|,;:])([A-G][#b]?)((?:maj|min|dim|aug|sus|add|M|m|°|\+|-)?[0-9#bM+\-()susaddmaugdim°ø]*?)(\/([A-G][#b]?))?(?=[\s)\]|,;:~*↓↑]|$)/g;
 
     function transposeNote(note, steps, useFlats) {
       if (!(note in NOTE_TO_INDEX)) return note;
@@ -761,37 +774,54 @@ Que atravesso me levam pra perto de Ti`
       return useFlats ? NOTES_FLAT[idx] : NOTES_SHARP[idx];
     }
 
-    function transposeChordToken(token, steps, useFlats) {
-      const m = token.match(CHORD_REGEX);
-      if (!m) return token;
-      const [, root, qual = '', ext = '', , bass] = m;
-      return transposeNote(root, steps, useFlats) + qual + ext + (bass ? '/' + transposeNote(bass, steps, useFlats) : '');
-    }
-
     function isChordLine(line) {
-      const trimmed = line.trim();
-      if (!trimmed) return false;
-      const withoutTags = trimmed.replace(/\[[^\]]*\]/g, '').trim();
+      const cleanedLine = normalizeText(line).trim();
+      if (!cleanedLine) return false;
+      if (/^tom\s*:/i.test(cleanedLine)) return false;
+
+      // Remove tags de seção como [Intro], [Refrão], [Primeira Parte], etc.
+      const withoutTags = cleanedLine.replace(/\[[^\]]*\]/g, ' ').trim();
       if (!withoutTags) return false;
+
       const tokens = withoutTags.split(/\s+/);
       let chordCount = 0;
-      for (const t of tokens) {
-        if (CHORD_REGEX.test(t) || t === '|' || t === '-' || t === '•') {
-          if (CHORD_REGEX.test(t)) chordCount++;
+      let nonChordCount = 0;
+
+      for (const rawToken of tokens) {
+        const clean = rawToken.replace(/^[(|,;:~*↓↑]+|[)|,;:~*↓↑.]+$/g, '');
+        // Ignora marcadores comuns em cifras
+        if (!clean || /^[-•xX/]+$/.test(clean) || /^\d+x$/i.test(clean) || clean === 'bis') {
+          continue;
+        }
+        if (CHORD_TOKEN_REGEX.test(clean)) {
+          chordCount++;
         } else {
-          return false;
+          nonChordCount++;
         }
       }
-      return chordCount > 0;
+
+      if (chordCount === 0) return false;
+      // Considera linha de cifra se todos os tokens forem acordes ou maioria absoluta (>= 75%)
+      return nonChordCount === 0 || (chordCount / (chordCount + nonChordCount)) >= 0.75;
     }
 
     function transposeText(text, steps, useFlats) {
-      if (!steps) return text;
-      return text.split('\n').map(line => {
+      const normalized = normalizeText(text);
+      if (!steps) return normalized;
+
+      return normalized.split('\n').map(line => {
         if (!isChordLine(line)) return line;
-        return line.replace(/([A-G][#b]?(?:m|maj|min|dim|aug|sus|add|M|°|\+|-)?[0-9#bM+\-()susaddmaugdim°]*(?:\/[A-G][#b]?)?)/g, (m) => {
-          return transposeChordToken(m, steps, useFlats);
-        });
+
+        // Não transpõe o texto dentro de colchetes como [Intro], apenas o restante da linha
+        const parts = line.split(/(\[[^\]]*\])/);
+        return parts.map(part => {
+          if (part.startsWith('[') && part.endsWith(']')) return part;
+          return part.replace(CHORD_REPLACE_REGEX, (match, prefix, root, rest = '', bassPart = '', bassNote = '') => {
+            const newRoot = transposeNote(root, steps, useFlats);
+            const newBass = bassNote ? '/' + transposeNote(bassNote, steps, useFlats) : '';
+            return `${prefix}${newRoot}${rest}${newBass}`;
+          });
+        }).join('');
       }).join('\n');
     }
 
@@ -809,7 +839,8 @@ Que atravesso me levam pra perto de Ti`
       const transposed = transposeText(rawText, transposeSteps, useFlats);
       return transposed.split('\n').map(line => {
         const escaped = escapeHTML(line);
-        if (line.trim().startsWith('[') && line.trim().endsWith(']')) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
           return `<span class="section-tag">${escaped}</span>`;
         }
         if (isChordLine(line)) {
