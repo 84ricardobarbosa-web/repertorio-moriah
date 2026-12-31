@@ -195,7 +195,7 @@
           <span class="hidden md:inline">PDF</span>
         </button>
 
-        <div id="cloud-status" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300" title="Sincronização em tempo real com Firebase Firestore">
+        <div id="cloud-status" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300" title="Sincronização em tempo real com Firebase Firestore">
           <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="cloud-label">Nuvem</span>
         </div>
@@ -1549,14 +1549,25 @@ Que atravesso me levam pra perto de Ti`
         showToast('Adicione pelo menos uma música nesta missa.');
         return;
       }
-      openStageMode(activeItemId || ordered[0].itemId);
+      const targetId = (activeItemId && ordered.some(it => it.itemId === activeItemId))
+        ? activeItemId
+        : ordered[0].itemId;
+      openStageMode(targetId);
     }
 
     function openStageMode(itemId) {
-      activeItemId = itemId;
+      const mass = getActiveMass();
+      const ordered = getOrderedItems(mass);
+      const validItem = ordered.find(it => it.itemId === itemId) || ordered[0];
+      if (!validItem) {
+        showToast('Adicione pelo menos uma música nesta missa.');
+        return;
+      }
+      activeItemId = validItem.itemId;
       const modal = document.getElementById('stage-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      modal.style.display = 'flex';
       document.body.classList.add('overflow-hidden');
       stopAutoScroll();
       updateStageContent();
@@ -1567,6 +1578,7 @@ Que atravesso me levam pra perto de Ti`
       const modal = document.getElementById('stage-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      modal.style.display = '';
       document.body.classList.remove('overflow-hidden');
     }
 
@@ -1874,10 +1886,39 @@ Que atravesso me levam pra perto de Ti`
       exportCurrentMassJSON, exportFullBackupJSON, importJSON, confirmResetDemo
     });
 
+    window.addEventListener('error', (ev) => {
+      if (ev && ev.message) {
+        console.error('Erro JS:', ev.message);
+      }
+    });
+
+    const stagePrevBtn = document.getElementById('stage-prev-btn');
+    const stageNextBtn = document.getElementById('stage-next-btn');
+    if (stagePrevBtn) stagePrevBtn.addEventListener('click', () => navigateStage(-1));
+    if (stageNextBtn) stageNextBtn.addEventListener('click', () => navigateStage(1));
+
     // Inicialização + Sincronização em tempo real com Firebase Firestore
     applyTheme();
     renderAll();
     startCloudListener();
   </script>
+
+  <script>
+    window.__moriahPendingStage = false;
+    function moriahRequestStage(itemId) {
+      if (typeof window.openStageMode === 'function') {
+        window.openStageMode(itemId || null);
+      } else {
+        window.__moriahPendingStage = true;
+        const m = document.getElementById('stage-modal');
+        if (m) {
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+          m.style.display = 'flex';
+        }
+      }
+    }
+  </script>
+
 </body>
 </html>
