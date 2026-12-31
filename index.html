@@ -525,7 +525,7 @@ Senhor, eu sei que Tu me sondas..."
       'Aclamação',
       'Ofertório',
       'Santo',
-      'Paz',
+      'Cordeiro',
       'Comunhão',
       'Pós-Comunhão',
       'Final',
@@ -701,6 +701,13 @@ Que atravesso me levam pra perto de Ti`
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.library) && Array.isArray(parsed.masses)) {
+            // Migra automaticamente o momento antigo 'Paz' para 'Cordeiro'
+            parsed.library.forEach(s => { if (s.suggestedMoment === 'Paz') s.suggestedMoment = 'Cordeiro'; });
+            parsed.masses.forEach(m => {
+              if (Array.isArray(m.items)) {
+                m.items.forEach(it => { if (it.moment === 'Paz') it.moment = 'Cordeiro'; });
+              }
+            });
             if (!parsed.masses.length) {
               parsed.masses = JSON.parse(JSON.stringify(DEMO_STATE.masses));
             }
