@@ -195,6 +195,11 @@
           <span class="hidden md:inline">PDF</span>
         </button>
 
+        <div id="cloud-status" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300" title="Sincronização em tempo real com Firebase Firestore">
+          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="cloud-label">Nuvem</span>
+        </div>
+
         <button id="theme-toggle" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition" title="Alternar Tema Escuro / Claro">
           <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
@@ -510,7 +515,136 @@ Senhor, eu sei que Tu me sondas..."
     </div>
   </div>
 
-  <script>
+  <script type="module">
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC9V6JuOY9z_g_444WaH8iAOcW4vRSn9yc",
+      authDomain: "moriah-repertorio.firebaseapp.com",
+      projectId: "moriah-repertorio",
+      storageBucket: "moriah-repertorio.firebasestorage.app",
+      messagingSenderId: "924260358738",
+      appId: "1:924260358738:web:bc1a110de58819d534dd8b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const CLOUD_DOC_REF = doc(db, "repertorio", "moriah_principal");
+
+    let isApplyingRemoteSnapshot = false;
+    let cloudSaveTimer = null;
+    let cloudUnsubscribe = null;
+
+    function setCloudStatus(stateName, label) {
+      const dot = document.getElementById("cloud-dot");
+      const text = document.getElementById("cloud-label");
+      if (!dot || !text) return;
+      text.textContent = label;
+      dot.className = "w-2 h-2 rounded-full " + (
+        stateName === "synced" ? "bg-emerald-500" :
+        stateName === "saving" ? "bg-amber-400 animate-pulse" :
+        stateName === "error" ? "bg-rose-500" : "bg-slate-400"
+      );
+    }
+
+    function normalizeImportedState(parsed) {
+      if (!parsed || !Array.isArray(parsed.library) || !Array.isArray(parsed.masses)) {
+        return null;
+      }
+      const copy = JSON.parse(JSON.stringify(parsed));
+      copy.library.forEach(s => { if (s.suggestedMoment === "Paz") s.suggestedMoment = "Cordeiro"; });
+      copy.masses.forEach(m => {
+        if (Array.isArray(m.items)) {
+          m.items.forEach(it => { if (it.moment === "Paz") it.moment = "Cordeiro"; });
+        }
+      });
+      if (!copy.masses.length) {
+        copy.masses = JSON.parse(JSON.stringify(DEMO_STATE.masses));
+      }
+      if (!copy.masses.some(m => m.id === copy.activeMassId)) {
+        copy.activeMassId = copy.masses[0].id;
+      }
+      return copy;
+    }
+
+    async function syncStateToCloud(immediate = false) {
+      if (isApplyingRemoteSnapshot) return;
+      const runSave = async () => {
+        setCloudStatus("saving", "Salvando...");
+        try {
+          const payload = {
+            activeMassId: state.activeMassId,
+            library: state.library,
+            masses: state.masses,
+            updatedAt: new Date().toISOString()
+          };
+          await setDoc(CLOUD_DOC_REF, payload, { merge: false });
+          setCloudStatus("synced", "Ao vivo");
+        } catch (err) {
+          console.error("Erro ao salvar no Firestore:", err);
+          setCloudStatus("error", "Offline");
+        }
+      };
+
+      if (immediate) {
+        if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+        await runSave();
+      } else {
+        if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = setTimeout(runSave, 450);
+      }
+    }
+
+    function startCloudListener() {
+      if (cloudUnsubscribe) cloudUnsubscribe();
+      setCloudStatus("saving", "Conectando...");
+      cloudUnsubscribe = onSnapshot(CLOUD_DOC_REF, async (snap) => {
+        if (!snap.exists()) {
+          // Primeira vez: publica o estado atual (local ou demo) na nuvem
+          await syncStateToCloud(true);
+          return;
+        }
+        const data = snap.data();
+        const normalized = normalizeImportedState(data);
+        if (!normalized) return;
+
+        // Evita sobrescrever a escolha local de missa ativa se o usuário já estiver vendo outra,
+        // mas mantém os dados de library e masses sincronizados em tempo real.
+        const currentActiveId = state.activeMassId;
+        const activeStillExists = normalized.masses.some(m => m.id === currentActiveId);
+
+        isApplyingRemoteSnapshot = true;
+        state.library = normalized.library;
+        state.masses = normalized.masses;
+        if (!activeStillExists) {
+          state.activeMassId = normalized.activeMassId;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        renderAll();
+        if (!document.getElementById("library-modal").classList.contains("hidden")) {
+          renderLibraryList();
+        }
+        if (!document.getElementById("stage-modal").classList.contains("hidden")) {
+          updateStageContent();
+        }
+        isApplyingRemoteSnapshot = false;
+        setCloudStatus("synced", "Ao vivo");
+      }, (err) => {
+        console.error("Erro no listener do Firestore:", err);
+        setCloudStatus("error", "Sem nuvem");
+      });
+    }
+
     /********************************************************************
      * CONSTANTES E ESTADO (Múltiplas Missas + Biblioteca Reutilizável)
      ********************************************************************/
@@ -728,6 +862,9 @@ Que atravesso me levam pra perto de Ti`
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         showToast('Erro ao salvar no navegador.');
+      }
+      if (!isApplyingRemoteSnapshot) {
+        syncStateToCloud(false);
       }
     }
 
@@ -1725,9 +1862,22 @@ Que atravesso me levam pra perto de Ti`
       }
     });
 
-    // Inicialização
+
+    Object.assign(window, {
+      openLibraryModal, closeLibraryModal, openShareModal, closeShareModal,
+      printRepertoire, toggleTheme, selectMass, openMassModal, closeMassModal,
+      saveMass, duplicateCurrentMass, deleteCurrentMass, enterStageModeFromFirst,
+      transposeActiveItem, resetTransposeActiveItem, changeStageFont, toggleAutoScroll,
+      closeStageMode, navigateStage, openSongFormModal, closeSongFormModal,
+      saveLibrarySong, deleteLibrarySong, attachSongToMass, removeItemFromMass,
+      moveItem, selectItem, renderLibraryList, copyWhatsAppText,
+      exportCurrentMassJSON, exportFullBackupJSON, importJSON, confirmResetDemo
+    });
+
+    // Inicialização + Sincronização em tempo real com Firebase Firestore
     applyTheme();
     renderAll();
+    startCloudListener();
   </script>
 </body>
 </html>
