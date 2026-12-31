@@ -253,7 +253,7 @@
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Momentos Litúrgicos
         </h2>
-        <button onclick="enterStageModeFromFirst()" class="text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1">
+        <button onclick="moriahRequestStage()" class="text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/>
           </svg>
@@ -406,7 +406,7 @@
         <button onclick="closeSongFormModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
       </div>
 
-      <form id="song-form" onsubmit="saveLibrarySong(event)" class="p-5 overflow-y-auto space-y-4">
+      <form id="song-form" class="p-5 overflow-y-auto space-y-4">
         <input type="hidden" id="form-song-id" />
         <input type="hidden" id="form-attach-moment" />
 
@@ -463,7 +463,7 @@ Senhor, eu sei que Tu me sondas..."
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
           <button type="button" onclick="closeSongFormModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 dark:bg-amber-500 text-white dark:text-slate-950 text-sm font-bold shadow-sm">
+          <button id="save-song-submit-btn" type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 dark:bg-amber-500 text-white dark:text-slate-950 text-sm font-bold shadow-sm">
             Salvar Cifra
           </button>
         </div>
@@ -1181,7 +1181,7 @@ Que atravesso me levam pra perto de Ti`
 
             ${steps !== 0 ? `<button onclick="resetTransposeActiveItem()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Original</button>` : ''}
 
-            <button onclick="openStageMode('${item.itemId}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition">
+            <button id="viewer-stage-btn" data-item-id="${escapeHTML(item.itemId)}" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition">
               Modo Palco
             </button>
           </div>
@@ -1200,6 +1200,14 @@ Que atravesso me levam pra perto de Ti`
           </button>
         </div>
       `;
+      const vBtn = document.getElementById('viewer-stage-btn');
+      if (vBtn) {
+        vBtn.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          moriahRequestStage(vBtn.dataset.itemId);
+        });
+      }
     }
 
     /********************************************************************
@@ -1387,6 +1395,7 @@ Que atravesso me levam pra perto de Ti`
       activeItemId = newItem.itemId;
       saveState();
       closeLibraryModal();
+      renderLibraryList();
       renderAll();
       showToast(`Adicionada em ${moment}!`);
     }
@@ -1444,14 +1453,19 @@ Que atravesso me levam pra perto de Ti`
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             ${libraryModalMode === 'pick'
-              ? `<button onclick="attachSongToMass('${s.id}', '${escapeHTML(libraryPickMoment)}')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 dark:bg-amber-500 text-white dark:text-slate-950 text-xs font-bold">Usar</button>`
-              : `<button onclick="attachSongToMass('${s.id}', '${escapeHTML(s.suggestedMoment || 'Entrada')}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-bold" title="Adicionar na missa atual">+ Missa</button>`
+              ? `<button data-attach-song="${escapeHTML(s.id)}" data-attach-moment="${escapeHTML(libraryPickMoment)}" class="lib-attach-btn px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 dark:bg-amber-500 text-white dark:text-slate-950 text-xs font-bold">Usar</button>`
+              : `<button data-attach-song="${escapeHTML(s.id)}" data-attach-moment="${escapeHTML(s.suggestedMoment || 'Entrada')}" class="lib-attach-btn px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-bold" title="Adicionar na missa atual">+ Missa</button>`
             }
             <button onclick="openSongFormModal('${s.id}')" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300" title="Editar cifra">✏️</button>
             <button onclick="deleteLibrarySong('${s.id}')" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-500" title="Excluir da biblioteca">🗑️</button>
           </div>
         </div>
       `).join('');
+      list.querySelectorAll('.lib-attach-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          attachSongToMass(btn.dataset.attachSong, btn.dataset.attachMoment || 'Entrada');
+        });
+      });
     }
 
     function openSongFormModal(songId = null, attachMoment = '') {
@@ -1494,35 +1508,56 @@ Que atravesso me levam pra perto de Ti`
     }
 
     function saveLibrarySong(e) {
-      e.preventDefault();
-      const id = document.getElementById('form-song-id').value;
-      const attachMoment = document.getElementById('form-attach-moment').value;
-      const payload = {
-        title: document.getElementById('form-title').value.trim(),
-        artist: document.getElementById('form-artist').value.trim(),
-        suggestedMoment: document.getElementById('form-suggested-moment').value,
-        originalKey: document.getElementById('form-key').value,
-        notes: document.getElementById('form-notes').value.trim(),
-        chords: document.getElementById('form-chords').value
-      };
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      try {
+        const id = document.getElementById('form-song-id').value;
+        const attachMoment = document.getElementById('form-attach-moment').value;
+        const title = document.getElementById('form-title').value.trim();
+        const chords = normalizeText(document.getElementById('form-chords').value).trim();
 
-      if (id) {
-        const existing = getSongById(id);
-        if (existing) Object.assign(existing, payload);
-        showToast('Cifra atualizada na biblioteca!');
-      } else {
-        const newSong = { id: 'lib-' + Date.now(), ...payload };
-        state.library.unshift(newSong);
-        if (attachMoment) {
-          attachSongToMass(newSong.id, attachMoment);
-        } else {
-          showToast('Cifra salva na biblioteca!');
+        if (!title) {
+          showToast('Informe o título da música.');
+          return;
         }
+        if (!chords) {
+          showToast('Cole ou digite a letra e cifra.');
+          return;
+        }
+
+        const payload = {
+          title,
+          artist: document.getElementById('form-artist').value.trim(),
+          suggestedMoment: document.getElementById('form-suggested-moment').value || 'Entrada',
+          originalKey: document.getElementById('form-key').value || 'G',
+          notes: document.getElementById('form-notes').value.trim(),
+          chords
+        };
+
+        if (id) {
+          const existing = getSongById(id);
+          if (existing) Object.assign(existing, payload);
+          saveState();
+          closeSongFormModal();
+          renderLibraryList();
+          renderAll();
+          showToast('Cifra atualizada na biblioteca!');
+        } else {
+          const newSong = { id: 'lib-' + Date.now() + '-' + Math.floor(Math.random() * 1000), ...payload };
+          state.library.unshift(newSong);
+          closeSongFormModal();
+          if (attachMoment) {
+            attachSongToMass(newSong.id, attachMoment);
+          } else {
+            saveState();
+            renderLibraryList();
+            renderAll();
+            showToast('Cifra salva na biblioteca!');
+          }
+        }
+      } catch (err) {
+        console.error('Erro ao salvar cifra:', err);
+        showToast('Erro ao salvar cifra. Veja o console.');
       }
-      saveState();
-      closeSongFormModal();
-      renderLibraryList();
-      renderAll();
     }
 
     function deleteLibrarySong(songId) {
@@ -1558,7 +1593,9 @@ Que atravesso me levam pra perto de Ti`
     function openStageMode(itemId) {
       const mass = getActiveMass();
       const ordered = getOrderedItems(mass);
-      const validItem = ordered.find(it => it.itemId === itemId) || ordered[0];
+      const validItem = (itemId && ordered.find(it => it.itemId === itemId))
+        || (activeItemId && ordered.find(it => it.itemId === activeItemId))
+        || ordered[0];
       if (!validItem) {
         showToast('Adicione pelo menos uma música nesta missa.');
         return;
@@ -1897,19 +1934,30 @@ Que atravesso me levam pra perto de Ti`
     if (stagePrevBtn) stagePrevBtn.addEventListener('click', () => navigateStage(-1));
     if (stageNextBtn) stageNextBtn.addEventListener('click', () => navigateStage(1));
 
+    const songFormEl = document.getElementById('song-form');
+    if (songFormEl) songFormEl.addEventListener('submit', saveLibrarySong);
+
     // Inicialização + Sincronização em tempo real com Firebase Firestore
     applyTheme();
     renderAll();
     startCloudListener();
+    if (window.__moriahPendingStageItemId) {
+      const pending = window.__moriahPendingStageItemId;
+      window.__moriahPendingStageItemId = null;
+      if (pending === '__FIRST__') enterStageModeFromFirst();
+      else openStageMode(pending);
+    }
   </script>
 
   <script>
-    window.__moriahPendingStage = false;
+    window.__moriahPendingStageItemId = null;
     function moriahRequestStage(itemId) {
-      if (typeof window.openStageMode === 'function') {
-        window.openStageMode(itemId || null);
+      if (itemId && typeof window.openStageMode === 'function') {
+        window.openStageMode(itemId);
+      } else if (!itemId && typeof window.enterStageModeFromFirst === 'function') {
+        window.enterStageModeFromFirst();
       } else {
-        window.__moriahPendingStage = true;
+        window.__moriahPendingStageItemId = itemId || '__FIRST__';
         const m = document.getElementById('stage-modal');
         if (m) {
           m.classList.remove('hidden');
