@@ -635,6 +635,10 @@ Senhor, eu sei que Tu me sondas..."
           renderLibraryList();
         }
         if (!document.getElementById("stage-modal").classList.contains("hidden")) {
+          const orderedNow = getOrderedItems(getActiveMass());
+          if (orderedNow.length && !orderedNow.some(it => it.itemId === activeItemId)) {
+            activeItemId = orderedNow[0].itemId;
+          }
           updateStageContent();
         }
         isApplyingRemoteSnapshot = false;
@@ -877,14 +881,17 @@ Que atravesso me levam pra perto de Ti`
     }
 
     function getOrderedItems(mass) {
-      if (!mass) return [];
-      const list = [];
-      LITURGICAL_MOMENTS.forEach(moment => {
-        mass.items.filter(it => it.moment === moment).forEach(it => {
-          if (getSongById(it.songId)) list.push(it);
-        });
-      });
-      return list;
+      if (!mass || !Array.isArray(mass.items)) return [];
+      const momentRank = new Map(LITURGICAL_MOMENTS.map((m, i) => [m, i]));
+      const validItems = mass.items.filter(it => it && getSongById(it.songId));
+      return validItems
+        .map((it, origIdx) => ({
+          it,
+          rank: momentRank.has(it.moment) ? momentRank.get(it.moment) : LITURGICAL_MOMENTS.length,
+          origIdx
+        }))
+        .sort((a, b) => (a.rank - b.rank) || (a.origIdx - b.origIdx))
+        .map(entry => entry.it);
     }
 
     /********************************************************************
