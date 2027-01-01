@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Moriah • Repertório da Missa</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -17,9 +16,9 @@
           },
           colors: {
             moriah: {
-              bg: '#0b0f19',
-              card: '#111827',
-              border: '#1f2937',
+              bg: '#05070d',
+              card: '#0c101a',
+              border: '#1e2538',
               gold: '#e5c158',
               cyan: '#06b6d4',
               orange: '#f97316',
@@ -30,73 +29,81 @@
       }
     }
   </script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
   <style>
-    /* Barra de rolagem discreta */
     ::-webkit-scrollbar {
       width: 6px;
-      height: 6px;
+      height: 5px;
     }
     ::-webkit-scrollbar-track {
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.3);
+      background: rgba(148, 163, 184, 0.25);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(229, 193, 88, 0.6);
+      background: rgba(229, 193, 88, 0.55);
     }
 
-    /* Gradiente sutil inspirado na logo Moriah (ciano, dourado, laranja, magenta) */
+    /* Oculta scrollbar na timeline horizontal mas mantém rolagem */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Faixa gradiente da identidade Moriah */
     .moriah-gradient-bar {
       background: linear-gradient(90deg, #06b6d4 0%, #e5c158 35%, #f97316 70%, #d946ef 100%);
     }
-    .moriah-glow {
-      box-shadow: 0 0 24px -8px rgba(229, 193, 88, 0.25);
+
+    /* Aura de catedral que muda sutilmente de cor conforme o momento litúrgico */
+    #cathedral-aura {
+      transition: background 0.6s ease;
+      background: radial-gradient(ellipse 65% 45% at 50% 0%, rgba(6, 182, 212, 0.20) 0%, rgba(229, 193, 88, 0.06) 40%, transparent 75%);
     }
 
-    /* Estilo da cifra monoespaçada */
+    /* Vidro fosco flutuante */
+    .glass-dock {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    /* Cifra monoespaçada nítida */
     .chord-sheet {
       font-family: 'JetBrains Mono', 'Courier New', monospace;
       white-space: pre;
       overflow-x: auto;
-      line-height: 1.55;
+      line-height: 1.65;
       tab-size: 4;
     }
     .chord-line {
       font-weight: 700;
-      color: #b45309; /* amber-700 no tema claro */
+      color: #b45309;
     }
     .dark .chord-line {
-      color: #facc15; /* yellow-400 dourado no tema escuro */
+      color: #facc15;
     }
     .section-tag {
       display: inline-block;
       font-weight: 700;
       color: #0284c7;
-      margin-top: 0.35rem;
+      margin-top: 0.5rem;
     }
     .dark .section-tag {
       color: #38bdf8;
     }
 
-    /* Impressão limpa em PDF */
     @media print {
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-only {
-        display: block !important;
-      }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
       .print-card {
         break-inside: avoid;
         page-break-inside: avoid;
@@ -106,236 +113,156 @@
         padding: 12px 0 !important;
         margin-bottom: 16px !important;
       }
-      .chord-sheet {
-        white-space: pre-wrap !important;
-        font-size: 11px !important;
-        line-height: 1.35 !important;
-        color: #000 !important;
-      }
-      .chord-line {
-        color: #000 !important;
-        font-weight: 700 !important;
-      }
-      .section-tag {
-        color: #334155 !important;
-      }
+      .chord-sheet { white-space: pre-wrap !important; font-size: 11px !important; line-height: 1.35 !important; color: #000 !important; }
+      .chord-line { color: #000 !important; font-weight: 700 !important; }
+      .section-tag { color: #334155 !important; }
     }
-    .print-only {
-      display: none;
-    }
+    .print-only { display: none; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-[#0b0f19] dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-200">
+<body class="bg-slate-50 text-slate-900 dark:bg-[#05070d] dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-300 relative overflow-x-hidden">
 
-  <!-- TOAST / NOTIFICAÇÃO -->
-  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950 text-sm font-semibold shadow-xl transition-all">
+  <!-- AURA LUMINOSA DA CATEDRAL -->
+  <div id="cathedral-aura" class="no-print fixed inset-x-0 top-0 h-[420px] pointer-events-none z-0"></div>
+
+  <!-- TOAST -->
+  <div id="toast" class="no-print fixed top-20 left-1/2 -translate-x-1/2 z-[120] hidden items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950 text-xs sm:text-sm font-semibold shadow-2xl transition-all">
     <span id="toast-msg">Ação realizada</span>
   </div>
 
-  <!-- CAIXA DE CONFIRMAÇÃO CUSTOMIZADA (substitui confirm/alert nativos) -->
-  <div id="confirm-modal" class="no-print fixed inset-0 z-[110] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+  <!-- CONFIRMAÇÃO -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-[110] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#0e1320] border border-slate-200 dark:border-white/10 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
       <h3 id="confirm-title" class="text-base font-bold mb-2">Confirmar ação</h3>
       <p id="confirm-text" class="text-sm text-slate-600 dark:text-slate-300 mb-5"></p>
       <div class="flex justify-end gap-2">
-        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold">Cancelar</button>
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-sm font-semibold">Cancelar</button>
         <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Confirmar</button>
       </div>
     </div>
   </div>
 
-  <!-- CABEÇALHO PRINCIPAL -->
-  <header class="no-print sticky top-0 z-30 bg-white/90 dark:bg-[#0b0f19]/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-    <!-- Faixa sutil nas cores da logo Moriah -->
-    <div class="h-1 w-full moriah-gradient-bar"></div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Identidade Visual Moriah -->
+  <!-- CABEÇALHO MINIMALISTA FLUTUANTE -->
+  <header class="no-print sticky top-0 z-30 glass-dock bg-white/80 dark:bg-[#05070d]/75 border-b border-slate-200/80 dark:border-white/[0.07]">
+    <div class="h-[2px] w-full moriah-gradient-bar opacity-90"></div>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Identidade Visual Real Moriah -->
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-900 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0 moriah-glow">
-          <!-- SVG Minimalista de Ostensório -->
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="8.5" r="2.6" fill="currentColor" fill-opacity="0.25"/>
-            <path d="M12 2.2v1.6M12 13.2v6.6M8.5 21h7M9.6 19.8l2.4-2 2.4 2"/>
-            <path d="M12 4.1V5.9M6.2 8.5h1.5M16.3 8.5h1.5M7.8 4.6l1.1 1.1M15.1 5.7l1.1-1.1M7.8 12.4l1.1-1.1M15.1 11.3l1.1 1.1"/>
-          </svg>
-        </div>
+        <img src="data:image/jpeg;base64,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" alt="Moriah" class="w-10 h-10 rounded-xl object-cover border border-amber-400/40 shadow-md shrink-0 bg-black" />
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none bg-gradient-to-r from-amber-500 via-amber-300 to-amber-500 dark:from-amber-200 dark:via-amber-400 dark:to-orange-300 bg-clip-text text-transparent">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none bg-gradient-to-r from-amber-600 via-amber-400 to-orange-400 dark:from-amber-200 dark:via-amber-400 dark:to-orange-300 bg-clip-text text-transparent">
               Moriah
             </h1>
+            <span class="hidden sm:inline text-[11px] text-slate-400 dark:text-slate-500">•</span>
+            <span class="hidden sm:inline text-[11px] italic text-amber-700 dark:text-amber-300/80">Adorar é o que nos move</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-            Ministério de Música Católica • <span class="italic text-amber-700 dark:text-amber-300/90">Adorar é o que nos move</span>
-          </p>
+          <!-- Seletor de Missa integrado -->
+          <div class="flex items-center gap-1.5 mt-1">
+            <select id="mass-selector" onchange="selectMass(this.value)"
+              class="max-w-[200px] sm:max-w-[280px] bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer truncate">
+            </select>
+            <button onclick="openMassModal('new')" class="px-1.5 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-[10px] font-bold transition" title="Nova Missa">+ Missa</button>
+            <button onclick="openMassModal('edit')" class="px-1.5 py-0.5 rounded-md bg-slate-200/70 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-[10px] font-semibold transition" title="Editar Missa">Editar</button>
+            <button onclick="duplicateCurrentMass()" class="hidden md:inline-block px-1.5 py-0.5 rounded-md bg-slate-200/70 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-[10px] font-semibold transition" title="Duplicar Missa">Duplicar</button>
+            <button onclick="deleteCurrentMass()" class="hidden md:inline-block px-1.5 py-0.5 rounded-md bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[10px] font-semibold transition" title="Excluir Missa">Excluir</button>
+          </div>
         </div>
       </div>
 
       <!-- Ações Rápidas -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <button onclick="openLibraryModal('browse')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-amber-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" title="Biblioteca de Cifras">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
-          </svg>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openLibraryModal('browse')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-800 dark:text-amber-200 text-xs font-semibold transition flex items-center gap-1.5" title="Biblioteca de Cifras">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
           <span class="hidden sm:inline">Biblioteca</span>
         </button>
 
-        <button onclick="openShareModal()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="Compartilhar e Backup">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/>
-          </svg>
-          <span class="hidden md:inline">Backup</span>
+        <button onclick="openShareModal()" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 transition" title="Compartilhar e Backup">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
         </button>
 
-        <button onclick="printRepertoire()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="Imprimir / Salvar em PDF">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z"/>
-          </svg>
-          <span class="hidden md:inline">PDF</span>
+        <button onclick="printRepertoire()" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 transition" title="Imprimir / PDF">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z"/></svg>
         </button>
 
-        <div id="cloud-status" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300" title="Sincronização em tempo real com Firebase Firestore">
-          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <div id="cloud-status" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-[10px] font-semibold text-slate-600 dark:text-slate-300" title="Sincronização em tempo real">
+          <span id="cloud-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           <span id="cloud-label">Nuvem</span>
         </div>
 
-        <button id="theme-toggle" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition" title="Alternar Tema Escuro / Claro">
-          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
-          </svg>
-          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>
-          </svg>
+        <button id="theme-toggle" onclick="toggleTheme()" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-amber-300 transition" title="Alternar Tema">
+          <svg class="w-3.5 h-3.5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+          <svg class="w-3.5 h-3.5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
         </button>
-      </div>
-    </div>
-
-    <!-- BARRA DE GESTÃO DE MÚLTIPLAS MISSAS -->
-    <div class="border-t border-slate-200 dark:border-slate-800/80 bg-slate-100/70 dark:bg-slate-900/60">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2 flex-1 min-w-[220px]">
-          <label for="mass-selector" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-amber-400/90 shrink-0">Missa:</label>
-          <select id="mass-selector" onchange="selectMass(this.value)"
-            class="flex-1 max-w-md px-3 py-1.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
-          </select>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="openMassModal('new')" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs font-bold transition shadow-sm">
-            + Nova Missa
-          </button>
-          <button onclick="duplicateCurrentMass()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-semibold transition" title="Duplicar repertório desta missa">
-            Duplicar
-          </button>
-          <button onclick="openMassModal('edit')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-semibold transition" title="Editar detalhes da missa">
-            Editar
-          </button>
-          <button onclick="deleteCurrentMass()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/60 border border-slate-300 dark:border-slate-700 text-rose-600 dark:text-rose-400 text-xs font-semibold transition" title="Excluir missa atual">
-            Excluir
-          </button>
-        </div>
       </div>
     </div>
   </header>
 
-  <!-- CONTEÚDO PRINCIPAL -->
-  <main class="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+  <!-- ÁREA CENTRAL: FOCO TOTAL NA CIFRA -->
+  <main class="no-print relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-5 pb-32">
+    <!-- Banner sutil da Missa -->
+    <div id="mass-info-banner" class="mb-4 px-1"></div>
 
-    <!-- COLUNA ESQUERDA: SETLIST DA MISSA SELECIONADA -->
-    <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-3">
-      <!-- Info rápida da missa selecionada -->
-      <div id="mass-info-banner" class="rounded-2xl p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <!-- Preenchido via JS -->
-      </div>
-
-      <div class="flex items-center justify-between gap-2 px-1">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Momentos Litúrgicos
-        </h2>
-        <button onclick="moriahRequestStage()" class="text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/>
-          </svg>
-          Modo Palco
-        </button>
-      </div>
-
-      <div id="setlist-container" class="flex flex-col gap-2.5">
-        <!-- Renderizado via JS -->
-      </div>
-    </aside>
-
-    <!-- COLUNA DIREITA: VISUALIZADOR DE CIFRA -->
-    <section class="lg:col-span-7 xl:col-span-8">
-      <div id="song-viewer" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col min-h-[450px]">
-        <!-- Renderizado via JS -->
-      </div>
+    <!-- Folha da Cifra em Destaque -->
+    <section id="song-viewer" class="bg-white/95 dark:bg-[#0b0f1a]/80 glass-dock border border-slate-200/80 dark:border-white/[0.08] rounded-3xl shadow-2xl overflow-hidden flex flex-col min-h-[480px]">
+      <!-- Renderizado via JS -->
     </section>
-
   </main>
+
+  <!-- MENU FLUTUANTE NO RODAPÉ: TIMELINE ILUMINADA DA MISSA -->
+  <nav class="no-print fixed bottom-3 inset-x-3 sm:inset-x-6 z-40 flex justify-center pointer-events-none">
+    <div class="pointer-events-auto max-w-5xl w-full glass-dock bg-white/90 dark:bg-[#0a0e19]/85 border border-slate-200/90 dark:border-white/15 rounded-full px-3 py-2 shadow-2xl flex items-center gap-2">
+      <div id="setlist-container" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-1">
+        <!-- Pílulas dos momentos litúrgicos via JS -->
+      </div>
+      <button onclick="moriahRequestStage()" class="shrink-0 px-3.5 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-md flex items-center gap-1.5 transition" title="Abrir Modo Palco">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/></svg>
+        <span class="hidden sm:inline">Palco</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- ÁREA DE IMPRESSÃO (PDF LIMPO) -->
   <div id="print-area" class="print-only p-6"></div>
 
   <!-- MODAL: MODO PALCO / LEITURA -->
-  <div id="stage-modal" class="no-print fixed inset-0 z-50 hidden flex-col bg-slate-50 dark:bg-[#080b12] text-slate-900 dark:text-slate-100">
-    <div class="h-1 w-full moriah-gradient-bar shrink-0"></div>
-    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+  <div id="stage-modal" class="no-print fixed inset-0 z-50 hidden flex-col bg-slate-50 dark:bg-[#05070d] text-slate-900 dark:text-slate-100">
+    <div class="h-[3px] w-full moriah-gradient-bar shrink-0"></div>
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/95 dark:bg-[#0a0e19]/95 border-b border-slate-200 dark:border-white/10 shadow-sm">
       <div class="min-w-0 flex-1">
         <div id="stage-moment" class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 truncate"></div>
         <h2 id="stage-title" class="text-base sm:text-xl font-bold truncate"></h2>
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <!-- Transposição rápida -->
-        <div class="inline-flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
-          <button onclick="transposeActiveItem(-1)" class="px-2.5 py-1 rounded-lg hover:bg-white dark:hover:bg-slate-700 font-bold text-sm" title="Descer 1/2 tom">−</button>
+        <div class="inline-flex items-center rounded-full bg-slate-100 dark:bg-white/10 p-1">
+          <button onclick="transposeActiveItem(-1)" class="px-2.5 py-1 rounded-full hover:bg-white dark:hover:bg-white/15 font-bold text-sm" title="Descer 1/2 tom">−</button>
           <span id="stage-key" class="px-2 text-xs sm:text-sm font-mono font-bold text-amber-700 dark:text-amber-400 min-w-[3.2rem] text-center">C</span>
-          <button onclick="transposeActiveItem(1)" class="px-2.5 py-1 rounded-lg hover:bg-white dark:hover:bg-slate-700 font-bold text-sm" title="Subir 1/2 tom">+</button>
+          <button onclick="transposeActiveItem(1)" class="px-2.5 py-1 rounded-full hover:bg-white dark:hover:bg-white/15 font-bold text-sm" title="Subir 1/2 tom">+</button>
         </div>
 
-        <!-- Só Letra / Cifra -->
-        <button id="stage-lyrics-btn" onclick="toggleLyricsOnly()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-amber-300" title="Alternar Cifra / Só Letra">
-          Só Letra
-        </button>
+        <button id="stage-lyrics-btn" onclick="toggleLyricsOnly()" class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-amber-300" title="Alternar Cifra / Só Letra">Só Letra</button>
+        <button onclick="openChordModalForActive()" class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200" title="Diagramas Violão/Teclado">Acordes</button>
 
-        <!-- Acordes SVG -->
-        <button onclick="openChordModalForActive()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200" title="Diagramas Violão/Teclado">
-          Acordes
-        </button>
-
-        <!-- Metrônomo -->
-        <button id="stage-metro-btn" onclick="toggleMetronome()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5" title="Metrônomo (M)">
+        <button id="stage-metro-btn" onclick="toggleMetronome()" class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5" title="Metrônomo (M)">
           <span id="stage-metro-led" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
           <span id="stage-metro-label" class="font-mono">--</span>
         </button>
 
-        <!-- Fonte -->
-        <div class="inline-flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
-          <button onclick="changeStageFont(-1)" class="px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-xs font-bold">A-</button>
-          <button onclick="changeStageFont(1)" class="px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-xs font-bold">A+</button>
+        <div class="inline-flex items-center rounded-full bg-slate-100 dark:bg-white/10 p-1">
+          <button onclick="changeStageFont(-1)" class="px-2.5 py-1 rounded-full hover:bg-white dark:hover:bg-white/15 text-xs font-bold">A-</button>
+          <button onclick="changeStageFont(1)" class="px-2.5 py-1 rounded-full hover:bg-white dark:hover:bg-white/15 text-xs font-bold">A+</button>
         </div>
 
-        <!-- Rolagem automática -->
-        <div class="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5">
+        <div class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-white/10 px-3 py-1.5">
           <button onclick="toggleAutoScroll()" class="text-xs font-semibold flex items-center gap-1 text-slate-700 dark:text-slate-200">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/>
-            </svg>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/></svg>
             <span id="scroll-label">Rolar</span>
           </button>
           <input id="scroll-speed" type="range" min="1" max="10" value="3" class="w-14 sm:w-20 accent-amber-500" title="Velocidade" />
         </div>
 
-        <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300" title="Claro / Escuro">
-          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
-          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
-        </button>
-
-        <button onclick="closeStageMode()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white dark:bg-slate-700 text-xs font-semibold hover:opacity-90">
-          Sair
-        </button>
+        <button onclick="closeStageMode()" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white dark:bg-white/20 text-xs font-bold hover:opacity-90">Sair</button>
       </div>
     </div>
 
@@ -346,109 +273,94 @@
       </div>
     </div>
 
-    <div class="px-4 py-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-      <button onclick="navigateStage(-1)" id="stage-prev-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold disabled:opacity-40">
-        ← Anterior
-      </button>
+    <div class="px-4 py-3 bg-white/95 dark:bg-[#0a0e19]/95 border-t border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
+      <button onclick="navigateStage(-1)" id="stage-prev-btn" class="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-sm font-semibold disabled:opacity-40">← Anterior</button>
       <div id="stage-counter" class="text-xs font-medium text-slate-500 dark:text-slate-400"></div>
-      <button onclick="navigateStage(1)" id="stage-next-btn" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-sm font-bold disabled:opacity-40">
-        Próxima →
-      </button>
+      <button onclick="navigateStage(1)" id="stage-next-btn" class="px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold disabled:opacity-40">Próxima →</button>
     </div>
   </div>
 
   <!-- MODAL: CRIAR / EDITAR MISSA -->
-  <div id="mass-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-3">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <div id="mass-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3">
+    <div class="bg-white dark:bg-[#0e1320] border border-slate-200 dark:border-white/10 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
         <h3 id="mass-modal-title" class="text-base font-bold">Nova Missa</h3>
-        <button onclick="closeMassModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        <button onclick="closeMassModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500">✕</button>
       </div>
       <form onsubmit="saveMass(event)" class="p-5 space-y-4">
         <input type="hidden" id="mass-form-mode" value="new" />
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Título da Celebração *</label>
           <input id="mass-form-title" type="text" required placeholder="Ex.: Missa de Domingo • 19h"
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Data</label>
           <input id="mass-form-date" type="date"
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Observações da Missa</label>
           <textarea id="mass-form-notes" rows="2" placeholder="Ex.: Tempo Comum • Cor litúrgica verde • Ensaio às 18h"
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeMassModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 dark:bg-amber-500 text-white dark:text-slate-950 text-sm font-bold">Salvar Missa</button>
+          <button type="button" onclick="closeMassModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-sm font-medium">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold">Salvar Missa</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: BIBLIOTECA DE CIFRAS (BANCO REUTILIZÁVEL) -->
-  <div id="library-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-3 sm:p-5">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+  <!-- MODAL: BIBLIOTECA DE CIFRAS -->
+  <div id="library-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-white dark:bg-[#0e1320] border border-slate-200 dark:border-white/10 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
         <div>
           <h3 id="library-modal-title" class="text-base font-bold">Biblioteca de Cifras</h3>
           <p id="library-modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Todas as músicas salvas para reutilizar em qualquer missa</p>
         </div>
-        <button onclick="closeLibraryModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        <button onclick="closeLibraryModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500">✕</button>
       </div>
-
-      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-950/50">
+      <div class="p-4 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-black/20">
         <input id="library-search" type="text" oninput="renderLibraryList()" placeholder="Buscar por título, artista ou momento..."
-          class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-        <button id="library-new-song-btn" onclick="openSongFormModal(null, window.libraryPickMoment || 'Entrada')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 dark:bg-amber-500 text-white dark:text-slate-950 text-xs sm:text-sm font-bold">
-          + Cadastrar Nova Cifra
-        </button>
+          class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <button id="library-new-song-btn" onclick="openSongFormModal(null, window.libraryPickMoment || 'Entrada')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold">+ Cadastrar Nova Cifra</button>
       </div>
-
-      <div id="library-list" class="p-4 overflow-y-auto flex-1 space-y-2">
-        <!-- Renderizado via JS -->
-      </div>
+      <div id="library-list" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
     </div>
   </div>
 
-  <!-- MODAL: CADASTRO / EDIÇÃO DE CIFRA NA BIBLIOTECA -->
-  <div id="song-modal" class="no-print fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-5">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <!-- MODAL: CADASTRO / EDIÇÃO DE CIFRA -->
+  <div id="song-modal" class="no-print fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-white dark:bg-[#0e1320] border border-slate-200 dark:border-white/10 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
         <h3 id="song-modal-title" class="text-base font-bold">Cadastrar Cifra na Biblioteca</h3>
-        <button onclick="closeSongFormModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        <button onclick="closeSongFormModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500">✕</button>
       </div>
-
       <form id="song-form" class="p-5 overflow-y-auto space-y-4">
         <input type="hidden" id="form-song-id" />
         <input type="hidden" id="form-attach-moment" />
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Título da Música *</label>
             <input id="form-title" type="text" required placeholder="Ex.: Eis-me Aqui, Senhor"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Artista / Autor</label>
             <input id="form-artist" type="text" placeholder="Ex.: Comunidade Shalom"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Momento Sugerido</label>
-            <select id="form-suggested-moment"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+            <select id="form-suggested-moment" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tom Original</label>
-            <select id="form-key"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <select id="form-key" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
               <option value="C">C</option><option value="C#">C#</option><option value="D">D</option><option value="Eb">Eb</option>
               <option value="E">E</option><option value="F">F</option><option value="F#">F#</option><option value="G">G</option>
               <option value="Ab">Ab</option><option value="A">A</option><option value="Bb">Bb</option><option value="B">B</option>
@@ -458,31 +370,24 @@
             </select>
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Andamento (BPM)</label>
             <input id="form-bpm" type="number" min="40" max="240" placeholder="Ex.: 76"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Compasso</label>
-            <select id="form-timesig"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="4/4">4/4</option>
-              <option value="3/4">3/4 (Valsa)</option>
-              <option value="6/8">6/8</option>
-              <option value="2/4">2/4</option>
+            <select id="form-timesig" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="4/4">4/4</option><option value="3/4">3/4 (Valsa)</option><option value="6/8">6/8</option><option value="2/4">2/4</option>
             </select>
           </div>
         </div>
-
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Observações / Capo</label>
           <input id="form-notes" type="text" placeholder="Ex.: Capo na 2ª casa • Intro suave no violão"
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
         </div>
-
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">Letra e Cifra (acordes acima da letra) *</label>
@@ -492,80 +397,67 @@
 
 G                 D/F#
 Senhor, eu sei que Tu me sondas..."
-            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500 whitespace-pre overflow-x-auto"></textarea>
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500 whitespace-pre overflow-x-auto"></textarea>
         </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-          <button type="button" onclick="closeSongFormModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">Cancelar</button>
-          <button id="save-song-submit-btn" type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 dark:bg-amber-500 text-white dark:text-slate-950 text-sm font-bold shadow-sm">
-            Salvar Cifra
-          </button>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-white/10">
+          <button type="button" onclick="closeSongFormModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-sm font-medium">Cancelar</button>
+          <button id="save-song-submit-btn" type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold shadow-sm">Salvar Cifra</button>
         </div>
       </form>
     </div>
   </div>
 
-
-  <!-- MODAL: DIAGRAMAS DE ACORDES (VIOLÃO & TECLADO) -->
-  <div id="chord-modal" class="no-print fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-5">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+  <!-- MODAL: DIAGRAMAS DE ACORDES -->
+  <div id="chord-modal" class="no-print fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-white dark:bg-[#0e1320] border border-slate-200 dark:border-white/10 rounded-2xl w-full max-w-xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
         <div>
           <h3 id="chord-modal-title" class="text-base font-bold">Acordes da Música</h3>
           <p id="chord-modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Clique em um acorde para ver Violão e Teclado</p>
         </div>
-        <button onclick="closeChordModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        <button onclick="closeChordModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500">✕</button>
       </div>
-      <div id="chord-pills" class="px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5 bg-slate-50 dark:bg-slate-950/50"></div>
+      <div id="chord-pills" class="px-5 py-3 border-b border-slate-200 dark:border-white/10 flex flex-wrap gap-1.5 bg-slate-50 dark:bg-black/20"></div>
       <div id="chord-diagrams-body" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-4 items-center justify-items-center"></div>
     </div>
   </div>
 
   <!-- MODAL: COMPARTILHAR & BACKUP -->
-  <div id="share-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-3">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <div id="share-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3">
+    <div class="bg-white dark:bg-[#0e1320] border border-slate-200 dark:border-white/10 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
         <h3 class="text-base font-bold">Compartilhar e Backup</h3>
-        <button onclick="closeShareModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        <button onclick="closeShareModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500">✕</button>
       </div>
       <div class="p-5 space-y-2.5">
         <button onclick="copyWhatsAppText()" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-sm font-semibold transition">
-          <span>Copiar Resumo (WhatsApp)</span>
-          <span>📋</span>
+          <span>Copiar Resumo (WhatsApp)</span><span>📋</span>
         </button>
-
-        <button onclick="exportCurrentMassJSON()" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold transition">
-          <span>Exportar apenas Missa Atual (.json)</span>
-          <span>⬇️</span>
+        <button onclick="exportCurrentMassJSON()" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-sm font-semibold transition">
+          <span>Exportar apenas Missa Atual (.json)</span><span>⬇️</span>
         </button>
-
-        <button onclick="exportFullBackupJSON()" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold transition">
-          <span>Exportar Backup Completo (.json)</span>
-          <span>💾</span>
+        <button onclick="exportFullBackupJSON()" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-sm font-semibold transition">
+          <span>Exportar Backup Completo (.json)</span><span>💾</span>
         </button>
-
-        <div class="pt-1 border-t border-slate-200 dark:border-slate-800">
+        <div class="pt-1 border-t border-slate-200 dark:border-white/10">
           <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2 mt-1">Importar arquivo .json recebido no WhatsApp:</p>
           <div class="grid grid-cols-2 gap-2">
             <label class="text-center px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 text-xs font-bold cursor-pointer transition">
               Mesclar Dados
               <input type="file" accept="application/json" onchange="importJSON(event, 'merge')" class="hidden" />
             </label>
-            <label class="text-center px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer transition">
+            <label class="text-center px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 border border-slate-300 dark:border-white/15 text-xs font-bold cursor-pointer transition">
               Substituir Tudo
               <input type="file" accept="application/json" onchange="importJSON(event, 'replace')" class="hidden" />
             </label>
           </div>
         </div>
-
-        <button onclick="confirmResetDemo()" class="w-full pt-2 text-rose-600 dark:text-rose-400 hover:underline text-xs font-semibold transition">
-          Restaurar dados de exemplo
-        </button>
+        <button onclick="confirmResetDemo()" class="w-full pt-2 text-rose-600 dark:text-rose-400 hover:underline text-xs font-semibold transition">Restaurar dados de exemplo</button>
       </div>
     </div>
   </div>
 
-  <script type="module">
+<script type="module">
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
     import {
@@ -704,6 +596,36 @@ Senhor, eu sei que Tu me sondas..."
      ********************************************************************/
     const STORAGE_KEY = 'moriah_repertorio_v2';
     const THEME_KEY = 'moriah_theme';
+
+    
+    const MOMENT_COLORS = {
+      'Entrada':         { dot: '#06b6d4', glow: 'rgba(6, 182, 212, 0.22)', text: 'text-cyan-400', border: 'border-cyan-400/60', bg: 'bg-cyan-500/15' },
+      'Ato Penitencial': { dot: '#38bdf8', glow: 'rgba(56, 189, 248, 0.20)', text: 'text-sky-400', border: 'border-sky-400/60', bg: 'bg-sky-500/15' },
+      'Glória':          { dot: '#fde047', glow: 'rgba(253, 224, 71, 0.20)', text: 'text-yellow-300', border: 'border-yellow-300/60', bg: 'bg-yellow-400/15' },
+      'Salmo':           { dot: '#e5c158', glow: 'rgba(229, 193, 88, 0.22)', text: 'text-amber-300', border: 'border-amber-300/60', bg: 'bg-amber-400/15' },
+      'Aclamação':       { dot: '#facc15', glow: 'rgba(250, 204, 21, 0.22)', text: 'text-yellow-400', border: 'border-yellow-400/60', bg: 'bg-yellow-500/15' },
+      'Ofertório':       { dot: '#fb923c', glow: 'rgba(251, 146, 60, 0.22)', text: 'text-orange-400', border: 'border-orange-400/60', bg: 'bg-orange-500/15' },
+      'Santo':           { dot: '#f97316', glow: 'rgba(249, 115, 22, 0.22)', text: 'text-orange-400', border: 'border-orange-400/60', bg: 'bg-orange-500/15' },
+      'Cordeiro':        { dot: '#f43f5e', glow: 'rgba(244, 63, 94, 0.22)', text: 'text-rose-400', border: 'border-rose-400/60', bg: 'bg-rose-500/15' },
+      'Comunhão':        { dot: '#e879f9', glow: 'rgba(232, 121, 249, 0.22)', text: 'text-fuchsia-400', border: 'border-fuchsia-400/60', bg: 'bg-fuchsia-500/15' },
+      'Pós-Comunhão':    { dot: '#c084fc', glow: 'rgba(192, 132, 252, 0.22)', text: 'text-purple-400', border: 'border-purple-400/60', bg: 'bg-purple-500/15' },
+      'Final':           { dot: '#d946ef', glow: 'rgba(217, 70, 239, 0.22)', text: 'text-fuchsia-400', border: 'border-fuchsia-400/60', bg: 'bg-fuchsia-500/15' },
+      'Adoração':        { dot: '#e5c158', glow: 'rgba(229, 193, 88, 0.28)', text: 'text-amber-300', border: 'border-amber-300/60', bg: 'bg-amber-400/15' }
+    };
+    const SHORT_MOMENT = {
+      'Ato Penitencial': 'Ato Pen.',
+      'Pós-Comunhão': 'Pós-Com.',
+      'Aclamação': 'Aclamação'
+    };
+    function getMomentColor(moment) {
+      return MOMENT_COLORS[moment] || MOMENT_COLORS['Entrada'];
+    }
+    function applyCathedralGlow(moment) {
+      const aura = document.getElementById('cathedral-aura');
+      if (!aura) return;
+      const mc = getMomentColor(moment);
+      aura.style.background = `radial-gradient(ellipse 65% 45% at 50% 0%, ${mc.glow} 0%, rgba(229,193,88,0.06) 40%, transparent 75%)`;
+    }
 
     const LITURGICAL_MOMENTS = [
       'Entrada',
@@ -1187,70 +1109,73 @@ Que atravesso me levam pra perto de Ti`
     function renderSetlist() {
       const container = document.getElementById('setlist-container');
       const mass = getActiveMass();
+      if (!container) return;
       container.innerHTML = '';
       if (!mass) return;
 
+      let activePillEl = null;
+
       LITURGICAL_MOMENTS.forEach((moment, mIdx) => {
         const items = mass.items.filter(it => it.moment === moment && getSongById(it.songId));
+        const mc = getMomentColor(moment);
+        const shortName = SHORT_MOMENT[moment] || moment;
+        const isCurrentMoment = items.some(it => it.itemId === activeItemId);
 
-        const block = document.createElement('div');
-        block.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm';
-
-        const header = document.createElement('div');
-        header.className = 'flex items-center justify-between gap-2 mb-1';
-        header.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500 flex items-center justify-center shrink-0">${mIdx + 1}</span>
-            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200 truncate">${escapeHTML(moment)}</h3>
-          </div>
-          <button onclick="openLibraryModal('pick', '${escapeHTML(moment)}')"
-            class="px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 text-[11px] font-bold transition"
-            title="Adicionar música da biblioteca ou nova neste momento">
-            + Add
-          </button>
-        `;
-        block.appendChild(header);
+        const group = document.createElement('div');
+        group.className = 'flex items-center gap-1 shrink-0';
 
         if (items.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'text-[11px] text-slate-400 italic pl-7 py-0.5';
-          empty.textContent = 'Vazio';
-          block.appendChild(empty);
+          const emptyBtn = document.createElement('button');
+          emptyBtn.type = 'button';
+          emptyBtn.onclick = () => openLibraryModal('pick', moment);
+          emptyBtn.title = `Adicionar música em ${moment}`;
+          emptyBtn.className = 'group flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-dashed border-slate-300 dark:border-white/15 hover:border-amber-400/60 bg-white/50 dark:bg-white/[0.03] text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-200 transition whitespace-nowrap';
+          emptyBtn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full opacity-50" style="background:${mc.dot}"></span><span>${escapeHTML(shortName)}</span><span class="opacity-60 group-hover:opacity-100 text-[10px]">+</span>`;
+          group.appendChild(emptyBtn);
         } else {
-          const listEl = document.createElement('div');
-          listEl.className = 'flex flex-col gap-1.5 mt-1.5';
           items.forEach((item, sIdx) => {
             const song = getSongById(item.songId);
             const isActive = item.itemId === activeItemId;
             const currentKey = computeKey(song.originalKey, item.transposeSteps || 0);
-            const row = document.createElement('div');
-            row.className = `group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border transition cursor-pointer ${
-              isActive
-                ? 'bg-amber-50/90 border-amber-400 dark:bg-amber-500/10 dark:border-amber-500/50'
-                : 'bg-slate-50/70 border-transparent hover:bg-slate-100 dark:bg-slate-800/40 dark:hover:bg-slate-800'
-            }`;
-            row.onclick = () => selectItem(item.itemId);
 
-            row.innerHTML = `
-              <div class="min-w-0 flex-1">
-                <div class="text-sm font-semibold truncate ${isActive ? 'text-amber-900 dark:text-amber-200' : 'text-slate-800 dark:text-slate-100'}">${escapeHTML(song.title)}</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHTML(song.artist || 'Sem artista')}</div>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <span class="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-mono text-[11px] font-bold text-amber-700 dark:text-amber-400">${escapeHTML(currentKey)}</span>
-                <div class="flex flex-col opacity-50 group-hover:opacity-100">
-                  <button onclick="event.stopPropagation(); moveItem('${item.itemId}', -1)" class="hover:text-amber-500 leading-none text-[9px] px-1" ${sIdx === 0 ? 'disabled' : ''}>▲</button>
-                  <button onclick="event.stopPropagation(); moveItem('${item.itemId}', 1)" class="hover:text-amber-500 leading-none text-[9px] px-1" ${sIdx === items.length - 1 ? 'disabled' : ''}>▼</button>
-                </div>
-              </div>
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.onclick = () => selectItem(item.itemId);
+            pill.className = isActive
+              ? `flex items-center gap-2 px-3.5 py-2 rounded-full border ${mc.border} bg-slate-900 text-white dark:bg-white/15 dark:text-white shadow-lg transition whitespace-nowrap`
+              : `flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-white/[0.05] hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 transition whitespace-nowrap`;
+
+            if (isActive) {
+              pill.style.boxShadow = `0 0 18px -2px ${mc.glow}`;
+              activePillEl = pill;
+            }
+
+            pill.innerHTML = `
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${mc.dot}; ${isActive ? `box-shadow: 0 0 8px ${mc.dot}` : ''}"></span>
+              <span class="text-[10px] font-bold uppercase tracking-wider opacity-75">${escapeHTML(shortName)}${items.length > 1 ? ` ${sIdx + 1}` : ''}</span>
+              <span class="text-xs font-semibold max-w-[130px] truncate">${escapeHTML(song.title)}</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-black/40 font-mono text-[10px] font-bold" style="color:${mc.dot}">${escapeHTML(currentKey)}</span>
             `;
-            listEl.appendChild(row);
+            group.appendChild(pill);
           });
-          block.appendChild(listEl);
+
+          const addMoreBtn = document.createElement('button');
+          addMoreBtn.type = 'button';
+          addMoreBtn.onclick = () => openLibraryModal('pick', moment);
+          addMoreBtn.title = `Adicionar outra música em ${moment}`;
+          addMoreBtn.className = 'w-6 h-6 rounded-full border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] hover:bg-amber-500/20 text-slate-400 hover:text-amber-400 text-xs font-bold flex items-center justify-center transition shrink-0';
+          addMoreBtn.textContent = '+';
+          group.appendChild(addMoreBtn);
         }
 
-        container.appendChild(block);
+        container.appendChild(group);
       });
+
+      if (activePillEl) {
+        setTimeout(() => {
+          activePillEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }, 50);
+      }
     }
 
     function renderActiveViewer() {
@@ -1277,12 +1202,14 @@ Que atravesso me levam pra perto de Ti`
       const useFlats = currentKey.includes('b') || currentKey === 'F';
       const html = formatChordSheetHTML(song.chords, steps, useFlats);
       const labelTom = steps === 0 ? 'Original' : `${steps > 0 ? '+' : ''}${steps} st`;
+      applyCathedralGlow(item.moment);
+      const mc = getMomentColor(item.moment);
 
       viewer.innerHTML = `
         <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 text-[11px] font-bold uppercase tracking-wider" style="color:${mc.dot}">
                 ${escapeHTML(item.moment)}
               </span>
               <span class="text-[11px] text-slate-500 dark:text-slate-400">
@@ -1801,6 +1728,7 @@ Que atravesso me levam pra perto de Ti`
       const useFlats = key.includes('b') || key === 'F';
 
       document.getElementById('stage-moment').textContent = item.moment;
+      applyCathedralGlow(item.moment);
       document.getElementById('stage-title').textContent = song.title;
       document.getElementById('stage-key').textContent = key;
       document.getElementById('stage-meta').textContent = [song.artist, song.notes ? `• ${song.notes}` : ''].filter(Boolean).join(' ');
@@ -2275,8 +2203,16 @@ Que atravesso me levam pra perto de Ti`
       }
       const inStage = !document.getElementById('stage-modal').classList.contains('hidden');
       if (!inStage) return;
-      if (e.key === 'ArrowRight') navigateStage(1);
-      else if (e.key === 'ArrowLeft') navigateStage(-1);
+      // Próxima música (setas direita/baixo, PageDown ou Espaço)
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault();
+        navigateStage(1);
+      }
+      // Música anterior (setas esquerda/cima ou PageUp)
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        navigateStage(-1);
+      }
       else if (e.key.toLowerCase() === 'r') toggleAutoScroll();
       else if (e.key.toLowerCase() === 'm') toggleMetronome();
     });
