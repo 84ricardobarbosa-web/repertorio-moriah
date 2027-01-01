@@ -387,7 +387,7 @@
       <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-950/50">
         <input id="library-search" type="text" oninput="renderLibraryList()" placeholder="Buscar por título, artista ou momento..."
           class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-        <button onclick="openSongFormModal(null, libraryPickMoment)" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 dark:bg-amber-500 text-white dark:text-slate-950 text-xs sm:text-sm font-bold">
+        <button id="library-new-song-btn" onclick="openSongFormModal(null, window.libraryPickMoment || 'Entrada')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 dark:bg-amber-500 text-white dark:text-slate-950 text-xs sm:text-sm font-bold">
           + Cadastrar Nova Cifra
         </button>
       </div>
@@ -516,10 +516,12 @@ Senhor, eu sei que Tu me sondas..."
   </div>
 
   <script type="module">
+
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
     import {
       getFirestore,
       doc,
+      getDoc,
       setDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
@@ -606,6 +608,7 @@ Senhor, eu sei que Tu me sondas..."
       setCloudStatus("saving", "Conectando...");
       cloudUnsubscribe = onSnapshot(CLOUD_DOC_REF, async (snap) => {
         if (!snap.exists()) {
+          // Primeira vez: publica o estado atual (local ou demo) na nuvem
           await syncStateToCloud(true);
           return;
         }
@@ -613,6 +616,8 @@ Senhor, eu sei que Tu me sondas..."
         const normalized = normalizeImportedState(data);
         if (!normalized) return;
 
+        // Evita sobrescrever a escolha local de missa ativa se o usuário já estiver vendo outra,
+        // mas mantém os dados de library e masses sincronizados em tempo real.
         const currentActiveId = state.activeMassId;
         const activeStillExists = normalized.masses.some(m => m.id === currentActiveId);
 
@@ -834,6 +839,7 @@ Que atravesso me levam pra perto de Ti`
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.library) && Array.isArray(parsed.masses)) {
+            // Migra automaticamente o momento antigo 'Paz' para 'Cordeiro'
             parsed.library.forEach(s => { if (s.suggestedMoment === 'Paz') s.suggestedMoment = 'Cordeiro'; });
             parsed.masses.forEach(m => {
               if (Array.isArray(m.items)) {
@@ -899,6 +905,7 @@ Que atravesso me levam pra perto de Ti`
       'A': 9, 'A#': 10, 'Bb': 10, 'B': 11, 'Cb': 11
     };
 
+    // Normaliza quebras de linha e espaços invisíveis vindos de copiar/colar da web
     function normalizeText(text) {
       return String(text || '')
         .replace(/\r\n/g, '\n')
@@ -907,7 +914,9 @@ Que atravesso me levam pra perto de Ti`
         .replace(/[\u200b\u200c\u200d\ufeff]/g, '');
     }
 
+    // Valida um acorde isolado (ex: D9, C#m7, G7(9), Bm7(b5), D/F#, C°, A4, Dsus4, Cadd9)
     const CHORD_TOKEN_REGEX = /^([A-G][#b]?)(?:maj|min|dim|aug|sus|add|M|m|°|\+|-)?[0-9#bM+\-()susaddmaugdim°ø\/]*(?:\/([A-G][#b]?))?$/;
+    // Localiza acordes mantendo exatamente os espaços e parênteses originais
     const CHORD_REPLACE_REGEX = /(^|[\s(\[|,;:])([A-G][#b]?)((?:maj|min|dim|aug|sus|add|M|m|°|\+|-)?[0-9#bM+\-()susaddmaugdim°ø]*?)(\/([A-G][#b]?))?(?=[\s)\]|,;:~*↓↑]|$)/g;
 
     function transposeNote(note, steps, useFlats) {
@@ -921,6 +930,7 @@ Que atravesso me levam pra perto de Ti`
       if (!cleanedLine) return false;
       if (/^tom\s*:/i.test(cleanedLine)) return false;
 
+      // Remove tags de seção como [Intro], [Refrão], [Primeira Parte], etc.
       const withoutTags = cleanedLine.replace(/\[[^\]]*\]/g, ' ').trim();
       if (!withoutTags) return false;
 
@@ -930,6 +940,7 @@ Que atravesso me levam pra perto de Ti`
 
       for (const rawToken of tokens) {
         const clean = rawToken.replace(/^[(|,;:~*↓↑]+|[)|,;:~*↓↑.]+$/g, '');
+        // Ignora marcadores comuns em cifras
         if (!clean || /^[-•xX/]+$/.test(clean) || /^\d+x$/i.test(clean) || clean === 'bis') {
           continue;
         }
@@ -941,6 +952,7 @@ Que atravesso me levam pra perto de Ti`
       }
 
       if (chordCount === 0) return false;
+      // Considera linha de cifra se todos os tokens forem acordes ou maioria absoluta (>= 75%)
       return nonChordCount === 0 || (chordCount / (chordCount + nonChordCount)) >= 0.75;
     }
 
@@ -951,6 +963,7 @@ Que atravesso me levam pra perto de Ti`
       return normalized.split('\n').map(line => {
         if (!isChordLine(line)) return line;
 
+        // Não transpõe o texto dentro de colchetes como [Intro], apenas o restante da linha
         const parts = line.split(/(\[[^\]]*\])/);
         return parts.map(part => {
           if (part.startsWith('[') && part.endsWith(']')) return part;
@@ -1411,6 +1424,7 @@ Que atravesso me levam pra perto de Ti`
     function openLibraryModal(mode = 'browse', moment = 'Entrada') {
       libraryModalMode = mode;
       libraryPickMoment = moment;
+      window.libraryPickMoment = moment;
       document.getElementById('library-search').value = '';
       if (mode === 'pick') {
         document.getElementById('library-modal-title').textContent = `Adicionar em: ${moment}`;
@@ -1472,9 +1486,7 @@ Que atravesso me levam pra perto de Ti`
             <button onclick="deleteLibrarySong('${s.id}')" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-500" title="Excluir da biblioteca">🗑️</button>
           </div>
         </div>
-      `;
-      }).join('');
-
+      `;}).join('');
       list.querySelectorAll('.lib-attach-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           attachSongToMass(btn.dataset.attachSong, btn.dataset.attachMoment || 'Entrada');
@@ -1798,6 +1810,7 @@ Que atravesso me levam pra perto de Ti`
               masses: data.masses
             };
           } else {
+            // Mesclar sem duplicar IDs existentes
             data.library.forEach(s => {
               if (!state.library.some(ex => ex.id === s.id)) state.library.push(s);
             });
@@ -1924,14 +1937,17 @@ Que atravesso me levam pra perto de Ti`
       }
     });
 
+
+    window.libraryPickMoment = libraryPickMoment;
+    window.libraryModalMode = libraryModalMode;
     Object.assign(window, {
       openLibraryModal, closeLibraryModal, openShareModal, closeShareModal,
       printRepertoire, toggleTheme, selectMass, openMassModal, closeMassModal,
       saveMass, duplicateCurrentMass, deleteCurrentMass, enterStageModeFromFirst,
-      openStageMode, transposeActiveItem, resetTransposeActiveItem, changeStageFont,
-      toggleAutoScroll, closeStageMode, navigateStage, openSongFormModal,
-      closeSongFormModal, saveLibrarySong, deleteLibrarySong, attachSongToMass,
-      removeItemFromMass, moveItem, selectItem, renderLibraryList, copyWhatsAppText,
+      transposeActiveItem, resetTransposeActiveItem, changeStageFont, toggleAutoScroll,
+      closeStageMode, navigateStage, openSongFormModal, closeSongFormModal,
+      saveLibrarySong, deleteLibrarySong, attachSongToMass, removeItemFromMass,
+      moveItem, selectItem, renderLibraryList, copyWhatsAppText,
       exportCurrentMassJSON, exportFullBackupJSON, importJSON, confirmResetDemo
     });
 
